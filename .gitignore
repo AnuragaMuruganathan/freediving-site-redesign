@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# original full-size images (re-fetch with scripts/fetch-assets.mjs); only public/img is deployed
+/assets-src/

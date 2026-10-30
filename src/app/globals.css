@@ -1,26 +1,355 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ink: #282828;
+  --color-ink-soft: #4d4d4d;
+  --color-mute: #6b6b6b;
+  --color-line: #e6e6e6;
+  --color-mist: #f3f5f6;
+  --color-ocean: #2b5672;
+  --color-ocean-deep: #1c3a4e;
+  --color-sea: #a0d8eb;
+  --color-whatsapp: #25d366;
+
+  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --header-h: 64px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --section-pad: clamp(28px, 5svh, 64px);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (min-width: 1024px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --header-h: 72px;
   }
 }
 
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: var(--header-h);
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+a,
+button,
+summary {
+  touch-action: manipulation;
+}
+
+::selection {
+  background: var(--color-sea);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ocean);
+  outline-offset: 3px;
+}
+
+/* The ocean focus ring disappears on dark panels. */
+.on-dark :focus-visible {
+  outline-color: var(--color-sea);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+@layer components {
+  /* A section that fills exactly one viewport below the sticky header. */
+  .screen {
+    min-height: calc(100svh - var(--header-h));
+  }
+
+  /* Content box of a .screen section with .section-y padding — lets columns stretch to fill it. */
+  .screen-inner {
+    @media (min-width: 1024px) {
+      min-height: calc(100svh - var(--header-h) - 2 * var(--section-pad));
+    }
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1520px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .section-y {
+    padding-block: var(--section-pad);
+  }
+
+  .h-display {
+    font-size: clamp(2rem, 3.4vw, 3.4rem);
+    line-height: 1.04;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  .tag {
+    font-size: 0.8125rem;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  /* Tints a single-colour transparent PNG (e.g. the white logo) to currentColor. */
+  .mask-img {
+    background-color: currentColor;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+  }
+}
+
+/* Native <dialog> panels: drawer, lightbox, mobile menu */
+dialog {
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(16 34 46 / 0.55);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  transition:
+    opacity 0.35s var(--ease-out-soft),
+    overlay 0.35s allow-discrete,
+    display 0.35s allow-discrete;
+}
+
+dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.drawer {
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(620px, 100%);
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  transform: translateX(100%);
+  transition:
+    transform 0.45s var(--ease-out-soft),
+    overlay 0.45s allow-discrete,
+    display 0.45s allow-discrete;
+}
+
+.drawer[open] {
+  transform: translateX(0);
+}
+
+@starting-style {
+  .drawer[open] {
+    transform: translateX(100%);
+  }
+}
+
+.sheet {
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  opacity: 0;
+  transform: translateY(-12px);
+  transition:
+    opacity 0.3s var(--ease-out-soft),
+    transform 0.3s var(--ease-out-soft),
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+}
+
+.sheet[open] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@starting-style {
+  .sheet[open] {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+.lightbox {
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  transition:
+    opacity 0.3s var(--ease-out-soft),
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+}
+
+.lightbox[open] {
+  opacity: 1;
+}
+
+@starting-style {
+  .lightbox[open] {
+    opacity: 0;
+  }
+}
+
+.lightbox::backdrop {
+  background: rgb(10 22 30 / 0.92);
+}
+
+/* Hero image settles in on load */
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+.hero-zoom {
+  animation: hero-zoom 2.6s var(--ease-out-soft) both;
+}
+
+/* Hero copy rises in with CSS only, so it is visible before (and without) JavaScript. */
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.hero-in {
+  animation: hero-in 0.8s var(--ease-out-soft) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-zoom {
+    animation: none;
+  }
+}
+
+/* Section headings fade up as they scroll in. Scroll-driven, so it needs no JS and
+   content that is already in view (or in a browser without support) is simply shown. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+/* Courses mega-menu entrance (it closes instantly) */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.menu-in {
+  animation: menu-in 0.22s var(--ease-out-soft);
+}
+
+/* Gallery marquee */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee {
+  mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+}
+
+.marquee-track {
+  animation: marquee 60s linear infinite;
+}
+
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+  }
+  .marquee-track {
+    animation: none;
+  }
+  .menu-in,
+  .hero-in {
+    animation: none;
+  }
+  .drawer,
+  .sheet,
+  .lightbox,
+  dialog::backdrop {
+    transition: none;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

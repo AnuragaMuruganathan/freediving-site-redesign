@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freediving Amed Audit</title>
+<style>
+:root {
+  --bg: #ffffff; --panel: #f3f5f6; --ink: #1f2a30; --soft: #4d5a61; --mute: #6b767c; --line: #e3e8ea;
+  --accent: #2b5672; --crit: #b42318; --crit-bg: #fde8e7; --high: #b54708; --high-bg: #fef0e1;
+  --med: #8a6d00; --med-bg: #fdf6d8; --low: #3b6e8f; --low-bg: #e7f1f7; --ok: #157347; --ok-bg: #e3f4ea;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11181c; --panel: #1a2328; --ink: #e6ecef; --soft: #b7c3c9; --mute: #8d9ba2; --line: #2a363c;
+    --accent: #8cc7e2; --crit: #ff8a80; --crit-bg: #3a1a18; --high: #ffb366; --high-bg: #3a2614;
+    --med: #f0d264; --med-bg: #332c10; --low: #8cc7e2; --low-bg: #16303d; --ok: #7fd4a4; --ok-bg: #133024;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11181c; --panel: #1a2328; --ink: #e6ecef; --soft: #b7c3c9; --mute: #8d9ba2; --line: #2a363c;
+  --accent: #8cc7e2; --crit: #ff8a80; --crit-bg: #3a1a18; --high: #ffb366; --high-bg: #3a2614;
+  --med: #f0d264; --med-bg: #332c10; --low: #8cc7e2; --low-bg: #16303d; --ok: #7fd4a4; --ok-bg: #133024;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 40px 16px 80px; }
+h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 1.35rem; margin: 48px 0 6px; padding-top: 16px; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-size: 1.05rem; margin: 24px 0 8px; }
+p { margin: 0 0 10px; color: var(--soft); text-wrap: pretty; }
+.lede { color: var(--soft); max-width: 70ch; }
+code, .loc { font: 13px/1.4 ui-monospace, "Cascadia Code", Consolas, monospace; }
+code { background: var(--panel); padding: 1px 5px; border-radius: 4px; }
+.loc { color: var(--accent); white-space: nowrap; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0 0; }
+nav.toc a { color: var(--accent); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+nav.toc a:hover { background: var(--panel); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin: 24px 0 0; }
+.stat { background: var(--panel); border-radius: 10px; padding: 12px 14px; }
+.stat b { display: block; font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 13px; color: var(--mute); }
+.table-wrap { overflow-x: auto; margin: 8px 0 0; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { background: var(--panel); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mute); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { white-space: nowrap; }
+.sev { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; }
+.crit { color: var(--crit); background: var(--crit-bg); }
+.high { color: var(--high); background: var(--high-bg); }
+.med { color: var(--med); background: var(--med-bg); }
+.low { color: var(--low); background: var(--low-bg); }
+.ok { color: var(--ok); background: var(--ok-bg); }
+.note { background: var(--panel); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; padding: 12px 14px; margin: 14px 0; }
+.note p { margin: 0; }
+pre { background: var(--panel); border-radius: 10px; padding: 14px; overflow-x: auto; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+ol, ul { padding-left: 20px; color: var(--soft); }
+li { margin: 4px 0; }
+.muted { color: var(--mute); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Freediving Amed: UI/UX &amp; Performance Audit</h1>
+<p class="lede">Audit of the single-page Next.js 16 rebuild, run on 30 Oct 2026 against Vercel's Web Interface Guidelines, your redesign rules, and a live browser pass at 1440×900, 1280×720 and 390×844 (iPhone, 3×). This is a findings list only. No source or config has been changed.</p>
+
+<div class="stats">
+  <div class="stat"><b>54</b><span>findings in total</span></div>
+  <div class="stat"><b>8</b><span>critical</span></div>
+  <div class="stat"><b>26.5&nbsp;MB</b><span>public/images today (63 files)</span></div>
+  <div class="stat"><b>≈7.9&nbsp;MB</b><span>after the plan (−70%)</span></div>
+  <div class="stat"><b>5.2&nbsp;MB</b><span>unused images, 12 files</span></div>
+  <div class="stat"><b>34</b><span>spacing spots above 5px</span></div>
+</div>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#rules">Your rules</a><a href="#images">Unsuitable images</a><a href="#layout">Alignment &amp; layout</a>
+  <a href="#congestion">Congestion</a><a href="#spacing">Spacing &gt; 5px</a><a href="#a11y">Accessibility &amp; interaction</a>
+  <a href="#perf">Performance &amp; storage</a><a href="#plan">Optimisation plan</a><a href="#vercel">Guideline checklist</a>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="rules">1. Your rules: compliance check</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Rule</th><th>Status</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>No play / pause button</td><td><span class="sev ok">Pass</span></td><td>The gallery marquee has no button. It pauses on hover and keyboard focus, and stops under reduced-motion. Keep it that way. Vercel's guideline asks for a pause control on autoplay over 5s; your rule overrides it.</td></tr>
+<tr><td>No numbers on slideshow / image movement</td><td><span class="sev crit">Fail</span></td><td>The lightbox caption prints a counter such as "Yoga class… · 2/24". <span class="loc">src/components/Gallery.tsx:85</span>. Remove <code>· {index + 1}/{photos.length}</code> and keep the alt caption only.</td></tr>
+<tr><td>Spacing ≤ 5px</td><td><span class="sev crit">Fail</span></td><td>34 places use spacing above 5px. See <a href="#spacing">section 5</a> for the full list with file:line.</td></tr>
+<tr><td>Viewport-fit sections</td><td><span class="sev high">Partial</span></td><td>At 1440×900 every section is exactly 828px. At 1280×720, Journal + Contact measures <b>675px vs 648px</b> available, so it overflows by 27px.</td></tr>
+<tr><td>No overlays covering content</td><td><span class="sev med">Partial</span></td><td>No floating widgets. The hero logo, though, sits directly on the diver (the photo's subject), and all facility and course text is set over photographs.</td></tr>
+<tr><td>No eyebrow labels</td><td><span class="sev ok">Pass</span></td><td>No eyebrows above section titles. The course "WAVE 1" pills are category tags, not eyebrows.</td></tr>
+</tbody></table></div>
+
+<!-- ============================================================ -->
+<h2 id="images">2. Unsuitable images</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>#</th><th>Sev</th><th>Image &amp; where</th><th>Problem</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>I1</td><td><span class="sev crit">Crit</span></td><td><code>facilities/restaurant.jpg</code><br><span class="loc">gallery.ts:56</span></td><td>The source is only <b>300×232px</b>. It is shown at 323×216 on desktop and 343×220 on mobile at 3×, which needs about 1030px. Upscaled 11× on phones, so it looks visibly soft.</td><td>Get a ≥1200px original from the client, or swap in an existing photo.</td></tr>
+<tr><td>I2</td><td><span class="sev crit">Crit</span></td><td><code>brand/map.png</code><br><span class="loc">JournalContact.tsx:142</span></td><td>A Google Maps screenshot that shows a <b>competitor ("Abyss Dive Center Bali")</b> and other businesses. Labels are tiny, and it is a 262&nbsp;KB PNG.</td><td>Replace it with a simple brand-coloured map (coastline + one pin), or crop the competitor out and export as WebP.</td></tr>
+<tr><td>I3</td><td><span class="sev high">High</span></td><td><code>icons/*.png</code> (8)<br><span class="loc">site.ts:28-37</span>, <span class="loc">Hero.tsx:67</span></td><td>Mixed icon styles: thin line art (groups), a solid black fill (fins), detailed clip-art (coral, hammock). They are low-res rasters at 32–36px, with an unneeded <code>mix-blend-multiply</code>.</td><td>Use one consistent SVG set. <code>lucide-react</code> is already installed.</td></tr>
+<tr><td>I4</td><td><span class="sev high">High</span></td><td><code>partners/aida-mark.png</code><br><span class="loc">Safety.tsx:79</span>, <span class="loc">JournalContact.tsx:187</span></td><td>Thin, widely spaced "A I D A" letters. Illegible at 20–28px tall, so the pill reads as empty.</td><td>Use the unused <code>partners/aida.png</code> (330×153), or tint the mark to ink like the Molchanovs logo.</td></tr>
+<tr><td>I5</td><td><span class="sev high">High</span></td><td><code>gallery/03-reef-freediver.jpg</code> hero<br><span class="loc">Hero.tsx:12-19</span></td><td>The large white logo lands on the diver's body, so subject and logo compete. On mobile the diver is almost fully hidden.</td><td>Shift <code>object-position</code> so the diver sits beside the logo, or use a photo with open water (<code>11-ocean</code>, <code>24-vortex</code>).</td></tr>
+<tr><td>I6</td><td><span class="sev high">High</span></td><td><code>blog/pranayama.jpg</code><br><span class="loc">JournalContact.tsx:45</span></td><td>On desktop the <code>object-[50%_42%]</code> crop cuts the head off. The featured story reads as a headless torso.</td><td>Use <code>object-[50%_15%]</code> or <code>object-top</code>.</td></tr>
+<tr><td>I7</td><td><span class="sev high">High</span></td><td>7 photos used twice<br><span class="loc">gallery.ts:10-35</span></td><td>The marquee repeats photos already shown elsewhere: 03 reef (hero), 13 bubble ring (Safety), 15 split mask, 07 dance and 20 session (Why us), 02 friends (Community), 21 yoga shala (bento).</td><td>Leave these 7 out of the marquee. 17 unique photos remain, which also means fewer downloads.</td></tr>
+<tr><td>I8</td><td><span class="sev med">Med</span></td><td><code>courses/wave-1.jpg</code> in drawer<br><span class="loc">CourseDrawer.tsx:92-99</span></td><td>The 200–280px header strip shows only legs; both heads are cropped out.</td><td>Use <code>object-top</code> for this image, or add a per-course <code>focus</code> field.</td></tr>
+<tr><td>I9</td><td><span class="sev med">Med</span></td><td><code>gallery/21-yoga-shala.jpg</code> bento<br><span class="loc">gallery.ts:51</span></td><td>The tile shows mostly roof beams. Next to the rooftop tile it gives two near-identical "wooden roof + sea" images side by side.</td><td>Crop toward the floor and sea, or use <code>05-yoga-shala-beach.jpg</code> / <code>01-yoga-class.jpg</code> (people practising).</td></tr>
+<tr><td>I10</td><td><span class="sev med">Med</span></td><td><code>gallery/15-split-mask.jpg</code><br><span class="loc">WhyUs.tsx:24</span></td><td>The largest image in "Why us" has a dark, blurred lower 40% and shows a snorkel, not freediving gear.</td><td>Crop to the upper 60%, or swap for <code>13-bubble-ring</code> / <code>11-ocean</code>.</td></tr>
+<tr><td>I11</td><td><span class="sev low">Low</span></td><td><code>blog/renovations.jpg</code><br><span class="loc">site.ts:87</span></td><td>A SketchUp 3D render. It looks unfinished next to real photography.</td><td>Use a real photo of the new building (<code>facilities/beachfront.jpg</code>).</td></tr>
+<tr><td>I12</td><td><span class="sev low">Low</span></td><td>Testimonial avatars<br><span class="loc">Community.tsx:48-53</span></td><td>Generic single-letter circles: three identical blue dots that add nothing.</td><td>Remove them, or use real student photos if available.</td></tr>
+</tbody></table></div>
+
+<!-- ============================================================ -->
+<h2 id="layout">3. Alignment &amp; layout</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>#</th><th>Sev</th><th>Where</th><th>Problem</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>L1</td><td><span class="sev high">High</span></td><td><span class="loc">WhyUs.tsx:51</span></td><td>The text column is vertically centred, so the heading starts about 113px below the top of the image collage. Empty bands sit above and below it.</td><td>Top-align the column (<code>justify-start</code>) so the heading lines up with the image top, and let the stats card meet the image bottom.</td></tr>
+<tr><td>L2</td><td><span class="sev high">High</span></td><td><span class="loc">WhyUs.tsx:61</span> vs <span class="loc">:73</span></td><td>The points use a 2-column grid but the stats use 3 columns, so the column edges don't line up.</td><td>Use a 2-column stats layout, or move the stats into the 2-column grid.</td></tr>
+<tr><td>L3</td><td><span class="sev high">High</span></td><td><span class="loc">Courses.tsx:55</span>, <span class="loc">School.tsx:19</span></td><td>Heading left, intro right with <code>items-end</code>. The 2-line intro floats mid-height and its baseline doesn't meet the heading's.</td><td>Use <code>items-baseline</code>, or stack the intro under the heading.</td></tr>
+<tr><td>L4</td><td><span class="sev high">High</span></td><td><span class="loc">Community.tsx:43</span></td><td>The testimonial cards stretch to fill and use <code>justify-between</code>, leaving about 80px of dead space between each quote and its author.</td><td>Size cards to their content (author directly under the quote) and let the photo column take the slack.</td></tr>
+<tr><td>L5</td><td><span class="sev high">High</span></td><td><span class="loc">JournalContact.tsx:202</span></td><td>Journal + Contact overflows a 1280×720 viewport by 27px and breaks the viewport-fit rule.</td><td>Drop one list post on short viewports, or give Contact its own compact screen.</td></tr>
+<tr><td>L6</td><td><span class="sev med">Med</span></td><td><span class="loc">School.tsx:55</span></td><td>The marquee runs full-bleed while everything above sits inside the 48px gutter. The first tile is cut at the screen edge.</td><td>Keep it inside <code>.wrap</code> with edge fades, or make the whole section full-bleed.</td></tr>
+<tr><td>L7</td><td><span class="sev med">Med</span></td><td><span class="loc">globals.css:107</span> <code>.h-display</code></td><td>Jost's "J" overhangs left: "Join our home", "Join our community" and "Journal" poke about 4px past the gutter.</td><td>Add a small optical indent (<code>padding-left: 0.04em</code>) on headings that start with J.</td></tr>
+<tr><td>L8</td><td><span class="sev med">Med</span></td><td><span class="loc">JournalContact.tsx:48-58</span></td><td>The featured-post arrow aligns to the meta line, not the title.</td><td><code>items-end</code>, or move the arrow beside the title.</td></tr>
+<tr><td>L9</td><td><span class="sev med">Med</span></td><td><span class="loc">Hero.tsx:59-65</span></td><td>Feature strip: on mobile "Video Included" and "New Equipment" wrap to 2 lines while the others take 1, giving ragged rows. On desktop, centred items in equal columns leave uneven gaps.</td><td>Shorten the labels ("Video", "New Gear") or use <code>justify-between</code> in one flex row.</td></tr>
+<tr><td>L10</td><td><span class="sev med">Med</span></td><td><span class="loc">CourseDrawer.tsx:136</span></td><td>The 2-column checklists wrap unevenly ("Relaxing pranayama and lung stretching"), leaving staggered rows.</td><td>Use one column on drawers under 620px wide, or keep items short enough for one line.</td></tr>
+<tr><td>L11</td><td><span class="sev med">Med</span></td><td><span class="loc">WhyUs.tsx:21</span> (mobile)</td><td>On a phone the image collage is 560px tall, so the "Why us" heading starts below the fold.</td><td>On mobile, put the heading first and limit the collage to about 280px.</td></tr>
+<tr><td>L12</td><td><span class="sev med">Med</span></td><td><span class="loc">Courses.tsx:27</span></td><td>The <code>bg-white/15</code> tag pills are barely readable on light photos (Wave 3, Pro, Program).</td><td>Use a solid <code>bg-ocean-deep/70</code> pill or a white pill with ink text.</td></tr>
+<tr><td>L13</td><td><span class="sev low">Low</span></td><td><span class="loc">School.tsx:21</span>, <span class="loc">Community.tsx:14</span></td><td>Two consecutive headings both open with "Join our…".</td><td>Rename one, e.g. "Our home in central Amed".</td></tr>
+</tbody></table></div>
+
+<!-- ============================================================ -->
+<h2 id="congestion">4. Design that feels congested</h2>
+<div class="note"><p>Your 5px spacing rule makes every block denser, so the way to keep the page from feeling congested is to <b>remove elements</b>, not add space. Every item below is a removal.</p></div>
+<div class="table-wrap"><table>
+<thead><tr><th>#</th><th>Sev</th><th>Where</th><th>Problem</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>C1</td><td><span class="sev high">High</span></td><td><span class="loc">JournalContact.tsx:200-206</span></td><td>Journal (1 feature + 3 posts) and Contact (heading, 4 cards, map, bottom bar) are squeezed into one viewport. It is the densest screen on the site.</td><td>Show 2 list posts instead of 3, and drop the bottom bar's partner pills (C3).</td></tr>
+<tr><td>C2</td><td><span class="sev high">High</span></td><td><span class="loc">School.tsx:28-57</span></td><td>Two image systems stacked in one screen: a 4-tile bento and a 110–180px marquee strip. The strip feels wedged in.</td><td>Keep one: the bento plus a "View gallery" lightbox entry, or a taller marquee with 2 facility tiles.</td></tr>
+<tr><td>C3</td><td><span class="sev med">Med</span></td><td><span class="loc">JournalContact.tsx:164-193</span></td><td>The footer bar crams copyright, partner pills and "Back to top" into about 40px, and the partner logos repeat Safety.</td><td>Remove the partner pills here; Safety already shows them.</td></tr>
+<tr><td>C4</td><td><span class="sev med">Med</span></td><td><span class="loc">Courses.tsx:26-31</span></td><td>All 7 cards carry a tag, an arrow circle, a title, a tagline and meta. The 7 identical white arrow circles read as noise.</td><td>Drop the arrow circle; the whole card is the link and hover zoom already signals it.</td></tr>
+<tr><td>C5</td><td><span class="sev med">Med</span></td><td><span class="loc">CourseDrawer.tsx:121-128</span> &amp; <span class="loc">:172-175</span></td><td>Duration and price appear twice in the drawer: in the facts bar and in the footer.</td><td>Keep them in the facts bar; leave only the CTA in the footer.</td></tr>
+<tr><td>C6</td><td><span class="sev med">Med</span></td><td>about 60 <code>&lt;Reveal&gt;</code> wrappers</td><td>Nearly every block fades in, with staggered delays up to 0.42s. The page feels busy and content arrives late.</td><td>Animate only section headings. Never wrap the hero (see A6).</td></tr>
+<tr><td>C7</td><td><span class="sev low">Low</span></td><td><span class="loc">Hero.tsx:29-36</span></td><td>The hero repeats the full logo and wordmark just below the header logo.</td><td>Use the mark only, or a large tagline headline.</td></tr>
+</tbody></table></div>
+
+<!-- ============================================================ -->
+<h2 id="spacing">5. Spacing values above 5px</h2>
+<p>Every gap, margin and padding over 5px between elements, measured in the browser and traced to source. "Proposed" applies your 5px ceiling.</p>
+<div class="note"><p><b>Your call:</b> the last block (section padding, side gutter, column gutters) holds the page's outer frame. At 5px, text would sit 5px from the phone's edge and columns would touch. Everything above that block can safely go to 4–5px.</p></div>
+
+<h3>Gaps between tiles, cards and images</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Where</th><th>Class</th><th>Current</th><th>Proposed</th></tr></thead>
+<tbody>
+<tr><td class="loc">Courses.tsx:64</td><td><code>gap-3</code> course grid</td><td>12px</td><td>4px (<code>gap-1</code>)</td></tr>
+<tr><td class="loc">School.tsx:28</td><td><code>gap-3</code> facility bento</td><td>12px</td><td>4px</td></tr>
+<tr><td class="loc">School.tsx:55</td><td><code>mt-3</code> bento → marquee</td><td>12px</td><td>4px</td></tr>
+<tr><td class="loc">Gallery.tsx:38</td><td><code>gap-3</code> marquee tiles</td><td>12px</td><td>4px</td></tr>
+<tr><td class="loc">WhyUs.tsx:21</td><td><code>gap-3</code> image collage</td><td>12px</td><td>4px</td></tr>
+<tr><td class="loc">WhyUs.tsx:73</td><td><code>gap-3 p-4 sm:p-5</code> stats card</td><td>12 / 16–20px</td><td>4 / 5px</td></tr>
+<tr><td class="loc">Community.tsx:10, :40</td><td><code>gap-3</code> grid &amp; testimonial stack</td><td>12px</td><td>4px</td></tr>
+<tr><td class="loc">Community.tsx:11</td><td><code>gap-[clamp(16px,3svh,28px)]</code> text → photo</td><td>16–28px</td><td>5px</td></tr>
+<tr><td class="loc">JournalContact.tsx:113</td><td><code>gap-2.5</code> contact cards</td><td>10px</td><td>4px</td></tr>
+<tr><td class="loc">JournalContact.tsx:36</td><td><code>gap-x-10 gap-y-6</code> journal grid</td><td>40 / 24px</td><td>5px</td></tr>
+<tr><td class="loc">JournalContact.tsx:108</td><td><code>gap-6 lg:gap-10</code> contact grid</td><td>24 / 40px</td><td>5px</td></tr>
+<tr><td class="loc">Header.tsx:172</td><td><code>gap-2 py-5</code> mega-menu grid</td><td>8 / 20px</td><td>4 / 5px</td></tr>
+<tr><td class="loc">Header.tsx:237</td><td><code>mt-6 gap-2</code> mobile course grid</td><td>24 / 8px</td><td>5 / 4px</td></tr>
+<tr><td class="loc">Hero.tsx:43</td><td><code>gap-3</code> hero buttons</td><td>12px</td><td>5px</td></tr>
+<tr><td class="loc">Safety.tsx:57</td><td><code>gap-3</code> partner row</td><td>12px</td><td>5px</td></tr>
+</tbody></table></div>
+
+<h3>Space between text blocks</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Where</th><th>Class</th><th>Current</th><th>Proposed</th></tr></thead>
+<tbody>
+<tr><td class="loc">Courses.tsx:55, School.tsx:19</td><td><code>mb-[clamp(16px,3svh,32px)] gap-x-10</code> header row</td><td>16–32 / 40px</td><td>5px</td></tr>
+<tr><td class="loc">WhyUs.tsx:56, Community.tsx:16</td><td><code>mt-4</code> heading → intro</td><td>16px</td><td>5px</td></tr>
+<tr><td class="loc">WhyUs.tsx:61, :73</td><td><code>mt-[clamp(20px,4svh,40px)]</code>, <code>gap-x-8 gap-y-5</code></td><td>20–40 / 32 / 20px</td><td>5px</td></tr>
+<tr><td class="loc">WhyUs.tsx:64</td><td><code>pt-4</code> point rule → title</td><td>16px</td><td>5px</td></tr>
+<tr><td class="loc">Safety.tsx:38, :52, :57</td><td><code>mt-[clamp(20px,4svh,36px)]</code>, <code>space-y-3.5</code>, <code>pl-5</code></td><td>20–36 / 14 / 20px</td><td>5px</td></tr>
+<tr><td class="loc">Hero.tsx:39, :43</td><td><code>mt-[clamp(14px,2.4svh,28px)]</code>, <code>mt-[clamp(18px,3svh,32px)]</code></td><td>14–32px</td><td>5px</td></tr>
+<tr><td class="loc">Hero.tsx:65</td><td><code>gap-2 lg:gap-3 py-2</code> feature item</td><td>8–12px</td><td>4px</td></tr>
+<tr><td class="loc">Community.tsx:24, :43</td><td><code>mt-5</code>, card <code>gap-4 p-5 sm:p-7</code></td><td>20 / 16 / 20–28px</td><td>5px</td></tr>
+<tr><td class="loc">JournalContact.tsx:19, :48, :67</td><td><code>mb-[clamp(14px,2svh,28px)]</code>, <code>mt-3 gap-6</code>, <code>gap-4 sm:gap-5 py-3</code></td><td>12–28px</td><td>5px</td></tr>
+<tr><td class="loc">JournalContact.tsx:109, :119, :165</td><td><code>gap-4</code>, <code>px-4 py-2.5 gap-3.5</code>, <code>gap-x-6 gap-y-3</code></td><td>10–24px</td><td>5px</td></tr>
+<tr><td class="loc">CourseDrawer.tsx:113, :130, :134, :148, :161, :171</td><td><code>p-5/7</code>, <code>py-6</code>, <code>mt-7</code>, <code>p-5</code>, <code>mt-8 pt-5</code>, <code>py-4</code></td><td>16–32px</td><td>5px</td></tr>
+<tr><td class="loc">CourseDrawer.tsx:136</td><td><code>gap-x-6 gap-y-2.5</code> checklists</td><td>24 / 10px</td><td>5 / 4px</td></tr>
+<tr><td class="loc">Courses.tsx:12, School.tsx:46</td><td>card overlay <code>p-4 sm:p-5</code></td><td>16–20px</td><td>5px</td></tr>
+<tr><td class="loc">Header.tsx:96, :222</td><td><code>gap-6</code> header row, <code>py-6</code> sheet body</td><td>24px</td><td>5px</td></tr>
+</tbody></table></div>
+
+<h3>Outer frame (decision needed)</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Where</th><th>Token</th><th>Current</th><th>Proposed</th></tr></thead>
+<tbody>
+<tr><td class="loc">globals.css:22</td><td><code>--section-pad</code> section top/bottom</td><td>28–64px</td><td>5px (confirm)</td></tr>
+<tr><td class="loc">globals.css:21</td><td><code>--gutter</code> page side padding</td><td>16–48px</td><td>5px (confirm; text will touch phone edges)</td></tr>
+<tr><td class="loc">WhyUs.tsx:20</td><td><code>gap-8 lg:gap-14</code> image ↔ text columns</td><td>32 / 56px</td><td>5px (confirm)</td></tr>
+<tr><td class="loc">Safety.tsx:30</td><td><code>lg:pl-[clamp(32px,5vw,96px)]</code></td><td>32–96px</td><td>5px (confirm)</td></tr>
+<tr><td class="loc">Community.tsx:11</td><td><code>lg:pr-8</code></td><td>32px</td><td>5px</td></tr>
+</tbody></table></div>
+<p class="muted">Not counted as spacing: internal button padding (<code>px-6</code> on 48px pills, <span class="loc">Button.tsx:15</span>) and line-height. Shrinking those changes the tap target and readability, not the spacing between elements.</p>
+
+<!-- ============================================================ -->
+<h2 id="a11y">6. Accessibility &amp; interaction</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>#</th><th>Sev</th><th>Where</th><th>Problem</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>A1</td><td><span class="sev crit">Crit</span></td><td><span class="loc">globals.css:62-66</span></td><td><b>Verified bug.</b> The unlayered <code>:focus-visible { border-radius: 6px }</code> beats Tailwind v4's layered <code>rounded-full</code>. Every pill button and nav link turns into a 6px rounded rectangle when focused.</td><td>Delete the <code>border-radius</code> line. The outline already follows each element's own radius.</td></tr>
+<tr><td>A2</td><td><span class="sev crit">Crit</span></td><td><span class="loc">Hero.tsx:28, :38, :43</span></td><td>The hero logo, tagline and both CTAs are wrapped in <code>&lt;Reveal&gt;</code>, which renders <code>opacity:0</code> until JS hydrates. On slow phones the first screen is an empty photo, and if JS fails the CTAs never appear.</td><td>Remove Reveal from the hero, or use a CSS-only animation.</td></tr>
+<tr><td>A3</td><td><span class="sev high">High</span></td><td><span class="loc">layout.tsx:55</span></td><td>No "Skip to content" link. Keyboard users tab through 10 header items on every load.</td><td>Add a visually hidden skip link to <code>&lt;main id="main"&gt;</code>.</td></tr>
+<tr><td>A4</td><td><span class="sev high">High</span></td><td><span class="loc">CourseDrawer.tsx:171</span></td><td>The drawer's sticky "Book on WhatsApp" bar has no safe-area padding, so the iPhone home indicator overlaps it.</td><td><code>padding-bottom: max(16px, env(safe-area-inset-bottom))</code>.</td></tr>
+<tr><td>A5</td><td><span class="sev high">High</span></td><td>Tap targets below 44px</td><td>"Back to top" is 77×20 (<span class="loc">JournalContact.tsx:190</span>), "All stories" 87×27 (<span class="loc">:23</span>), partner pills 32px tall (<span class="loc">:169, :181</span>), desktop nav links 39px tall (<span class="loc">Header.tsx:90</span>).</td><td>Give each a minimum height of 44px (padding, not visual size).</td></tr>
+<tr><td>A6</td><td><span class="sev med">Med</span></td><td><span class="loc">WhyUs.tsx:76-78</span></td><td>A hidden <code>&lt;dt&gt;</code> and a visible <code>&lt;dd&gt;</code> carry the same label, so screen readers say it twice.</td><td>Make the visible label the <code>&lt;dt&gt;</code> and drop the sr-only copy.</td></tr>
+<tr><td>A7</td><td><span class="sev med">Med</span></td><td><span class="loc">Gallery.tsx:64-112</span></td><td>The lightbox has no swipe on touch. Phone users must hit the 48px arrows at the screen edges.</td><td>Add horizontal swipe; the arrows stay as the alternative.</td></tr>
+<tr><td>A8</td><td><span class="sev med">Med</span></td><td><span class="loc">Header.tsx:222</span></td><td>The mobile menu's scroll area lacks <code>overscroll-behavior: contain</code>, so scroll chains to the page behind.</td><td>Add <code>overscroll-contain</code>.</td></tr>
+<tr><td>A9</td><td><span class="sev med">Med</span></td><td><span class="loc">globals.css:31</span></td><td>No <code>touch-action: manipulation</code> and no <code>-webkit-tap-highlight-color</code>, so iOS shows a grey flash on every card tap.</td><td>Set both on <code>html</code> / interactive elements.</td></tr>
+<tr><td>A10</td><td><span class="sev low">Low</span></td><td><span class="loc">Courses.tsx:27</span>, <span class="loc">CourseDrawer.tsx:124</span></td><td>12px uppercase tags and labels. Readable, but at the floor.</td><td>13px minimum.</td></tr>
+<tr><td>A11</td><td><span class="sev low">Low</span></td><td><span class="loc">Header.tsx:122</span></td><td><code>aria-current="true"</code> for in-page sections.</td><td>Use <code>aria-current="location"</code>.</td></tr>
+<tr><td>A12</td><td><span class="sev low">Low</span></td><td><span class="loc">JournalContact.tsx:56, :84</span></td><td><code>transition-all</code> animates every property.</td><td><code>transition-[transform,color]</code>.</td></tr>
+</tbody></table></div>
+
+<!-- ============================================================ -->
+<h2 id="perf">7. Performance &amp; Vercel storage</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>#</th><th>Sev</th><th>Where</th><th>Problem</th></tr></thead>
+<tbody>
+<tr><td>P1</td><td><span class="sev crit">Crit</span></td><td><span class="loc">next.config.ts:28-31</span></td><td>The current <code>images: { formats: ["image/avif","image/webp"], qualities: [75,85] }</code> sends every <code>&lt;Image&gt;</code> through Vercel Image Optimization. Each width × format × quality pair is a separate billed transformation and cache entry; the Next docs note that two formats double the cache.</td></tr>
+<tr><td>P2</td><td><span class="sev crit">Crit</span></td><td>public/images</td><td>The originals are heavy: <code>courses/wave-1.jpg</code> 1.25&nbsp;MB (1920×2400) for a card about 480px wide, <code>gallery/20-session.jpg</code> 1.2&nbsp;MB, and 10 more over 600&nbsp;KB. <b>If <code>unoptimized: true</code> is switched on without resizing, a phone that scrolls the page downloads about 20.7&nbsp;MB instead of today's 2.1&nbsp;MB.</b></td></tr>
+<tr><td>P3</td><td><span class="sev high">High</span></td><td>12 unused files, 5.2&nbsp;MB</td><td><code>facilities/workshop.jpg</code> 1.1&nbsp;MB, <code>facilities/group.jpg</code> 1.0&nbsp;MB, <code>courses/wave-3.jpg</code> 985&nbsp;KB, <code>courses/manta.jpg</code> 660&nbsp;KB, <code>brand/logo-hero.png</code> 409&nbsp;KB, <code>brand/logo-reverse.png</code> 318&nbsp;KB, <code>brand/logo.png</code> 246&nbsp;KB, <code>courses/instructor-alt.jpg</code> 226&nbsp;KB, <code>courses/wave-1-alt.jpg</code> 136&nbsp;KB, <code>facilities/lifestyle.png</code> 99&nbsp;KB, <code>gallery/17-restaurant.jpg</code> 25&nbsp;KB, <code>partners/aida.png</code> 2&nbsp;KB (keep this one if you use it for I4).</td></tr>
+<tr><td>P4</td><td><span class="sev high">High</span></td><td>Duplicate file</td><td><code>gallery/17-restaurant.jpg</code> is byte-identical to <code>facilities/restaurant.jpg</code>.</td></tr>
+<tr><td>P5</td><td><span class="sev high">High</span></td><td>PNG photos</td><td><code>brand/map.png</code> 262&nbsp;KB and <code>brand/logo-full.png</code> 121&nbsp;KB are PNG where WebP would be about 5× smaller.</td></tr>
+<tr><td>P6</td><td><span class="sev med">Med</span></td><td><span class="loc">Hero.tsx:16</span>, <span class="loc">Gallery.tsx:80</span></td><td>The <code>quality={85}</code> props only work with the optimizer. They become dead props once it is off.</td></tr>
+<tr><td>P7</td><td><span class="sev med">Med</span></td><td><span class="loc">Reveal.tsx</span>, <span class="loc">Header.tsx:5</span></td><td>The <code>motion</code> library ships to the client mainly to fade blocks in. CSS (<code>@starting-style</code> / <code>animation-timeline: view()</code>) does this without JS.</td></tr>
+<tr><td>P8</td><td><span class="sev low">Low</span></td><td><code>src/app/icon.png</code></td><td>The favicon is 57&nbsp;KB. 32px and 180px PNGs need only about 5&nbsp;KB.</td></tr>
+</tbody></table></div>
+
+<!-- ============================================================ -->
+<h2 id="plan">8. Optimisation plan (for implementation, not yet applied)</h2>
+<ol>
+  <li><b>Remove waste.</b> Delete the 11 unused files in P3 (keep <code>aida.png</code> if it is used for I4) and the duplicate in P4. The originals don't need to be committed: <code>scripts/fetch-assets.mjs</code> can re-download them from the Wix CDN into a git-ignored <code>assets-src/</code>.</li>
+  <li><b>Pre-build variants locally.</b> Add <code>scripts/optimize-images.mjs</code>, using <code>sharp</code> as an explicit devDependency (it's already in node_modules via Next). Write <b>WebP</b> at <b>800px and 1600px</b> wide at quality 70, never upscaled, to <code>public/img/&lt;name&gt;-&lt;w&gt;.webp</code>. Icons and logos get one size each, at 2× their display size. WebP only, so there is one copy per width and no AVIF+WebP doubling.</li>
+  <li><b>Measured result.</b> A dry run on the 50 used images in memory gave <b>20.7&nbsp;MB → 87 files, 7.9&nbsp;MB</b>. Including the removals, <code>public/</code> goes from 26.5&nbsp;MB to about 8&nbsp;MB. (Three widths at 640/1280/1920 measured 11.2&nbsp;MB, so two widths is the better trade.)</li>
+  <li><b>Config, merged rather than replaced.</b> Keep <code>cacheComponents</code>, <code>partialPrefetching</code>, <code>turbopack</code> and <code>redirects</code> untouched. Swap only the <code>images</code> block. <code>formats</code> and <code>qualities</code> apply only to the optimizer, so they go.</li>
+</ol>
+<pre>// next.config.ts: only the images key changes
+images: {
+  // Equivalent to unoptimized: true for quota purposes (no /_next/image, no Vercel
+  // transformations), but keeps responsive srcset by pointing at the pre-built files.
+  loader: "custom",
+  loaderFile: "./src/lib/image-loader.ts",
+  deviceSizes: [800, 1600],
+  imageSizes: [],
+},
+
+// src/lib/image-loader.ts
+// "/images/gallery/03-reef.jpg" + width → "/img/gallery/03-reef-800.webp" | "-1600.webp"
+export default function loader({ src, width }: { src: string; width: number }) {
+  const base = src.replace(/^\/images\//, "/img/").replace(/\.(jpe?g|png)$/i, "");
+  return `${base}-${width <= 800 ? 800 : 1600}.webp`;
+}</pre>
+<div class="note"><p><b>Why the custom loader rather than <code>unoptimized: true</code>:</b> per the Next 16 docs in <code>node_modules/next/dist/docs</code>, <code>unoptimized: true</code> serves the <code>src</code> file as-is with <b>no srcset</b>. Phones would then get the same file as desktops. The custom loader also bypasses Vercel's optimizer entirely, and keeps responsive sizes. If you'd still rather use the literal <code>images: { unoptimized: true }</code>, each <code>&lt;Image&gt;</code> must point directly at the right <code>-800</code> or <code>-1600</code> file.</p></div>
+<ol start="5">
+  <li><b>Loading.</b> The hero image stays <code>loading="eager"</code> + <code>fetchPriority="high"</code> (already correct). Everything else stays lazy (the <code>next/image</code> default). Remove the <code>quality</code> props (P6).</li>
+  <li><b>Sizes.</b> The existing <code>sizes</code> props are reasonable. Change the lightbox from <code>100vw</code> to <code>(min-width:800px) 1600px, 100vw</code>, and give icons and logos fixed widths so they always get their single file.</li>
+  <li><b>Fewer images on the page.</b> Dropping the 7 repeated marquee photos (I7) removes 7 thumbnail requests per copy.</li>
+  <li><b>Replace PNG photos</b> (map, hero logo) with WebP, and swap the raster feature icons for inline SVG (I3). That removes 8 requests.</li>
+</ol>
+
+<!-- ============================================================ -->
+<h2 id="vercel">9. Vercel Web Interface Guidelines: file:line checklist</h2>
+<pre>## src/app/globals.css
+globals.css:65 - border-radius in :focus-visible overrides rounded-full on focus (verified)
+globals.css:31 - missing touch-action: manipulation, -webkit-tap-highlight-color
+globals.css:269 - marquee autoplay >5s w/o pause control → intentional (owner rule: no button); hover/focus pause + reduced-motion stop kept ✓
+
+## src/app/layout.tsx
+layout.tsx:55 - no skip link to main content
+
+## src/components/Gallery.tsx
+Gallery.tsx:85 - remove "index/total" counter (owner rule: no numbers)
+Gallery.tsx:64 - lightbox: add swipe (buttons remain as the alternative)
+Gallery.tsx:80 - quality prop is a no-op once the optimizer is off
+
+## src/components/Header.tsx
+Header.tsx:122 - aria-current="true" → "location"
+Header.tsx:222 - sheet scroll area missing overscroll-behavior: contain
+Header.tsx:90 - nav link hit area 39px < 44px
+
+## src/components/CourseDrawer.tsx
+CourseDrawer.tsx:171 - sticky footer needs env(safe-area-inset-bottom)
+CourseDrawer.tsx:124 - 12px uppercase label, at minimum size
+
+## src/components/sections/Hero.tsx
+Hero.tsx:28 - above-fold content hidden until hydration (Reveal opacity:0)
+Hero.tsx:72 - mix-blend-multiply unnecessary on transparent PNG
+
+## src/components/sections/WhyUs.tsx
+WhyUs.tsx:76 - sr-only dt duplicates visible dd label
+
+## src/components/sections/JournalContact.tsx
+JournalContact.tsx:56 - transition-all → list properties
+JournalContact.tsx:84 - transition-all → list properties
+JournalContact.tsx:190 - "Back to top" target 20px tall
+JournalContact.tsx:23 - "All stories" target 27px tall
+JournalContact.tsx:169 - partner pill 32px tall
+
+## src/components/ui/Button.tsx, Logo.tsx, BrandIcons.tsx, Reveal.tsx, src/lib/*
+✓ pass</pre>
+
+<p class="muted">Method: source review of all 24 files in <code>src/</code>; Playwright at 3 viewports measuring section heights, overflow, tap targets, text sizes, computed spacing, image natural vs rendered size and transferred bytes; Pillow/sharp inventory of <code>public/images</code> (sizes, dimensions, MD5 duplicates). The dev server's "N" badge in the screenshots is Next's dev indicator and is not part of the site.</p>
+
+</main>
+</body>
+</html>
